@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: selvi
+  
+  # PostgreSQL Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/selvi
+    username: postgres
+    password: admin
+    driver-class-name: org.postgresql.Driver
+  
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  # SQL Initialization
+  #sql:
+    #init:
+      #mode: always
+      #schema-locations: classpath:schema.sql
+      #data-locations: classpath:data.sql
+
+# JWT Configuration
+jwt:
+  secret: selviSecretKey2024
+  expiration: 86400000
+
+# MercadoPago Configuration - TARJETAS Y TRANSFERENCIAS
+mercadopago:
+  access:
+    token: TEST-1234567890-123456-abcdef123456789-12345678
+  public:
+    key: TEST-12345678-1234-1234-1234-123456789012
+  webhook:
+    secret: selvi_webhook_secret_2024
+  success:
+    url: https://selvi.cl/pago/exitoso
+  failure:
+    url: https://selvi.cl/pago/fallido
+  pending:
+    url: https://selvi.cl/pago/pendiente
+  # Métodos permitidos: Tarjetas + Transferencias bancarias
+  metodos:
+    permitidos: credit_card,debit_card,bank_transfer
+
+# Server Configuration
+server:
+  port: 8080
+
+# Logging
+logging:
+  level:
+    cl:
+      selvi: DEBUG

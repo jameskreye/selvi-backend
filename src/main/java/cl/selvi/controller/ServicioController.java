@@ -26,6 +26,12 @@ public class ServicioController {
         List<Servicio> servicios = servicioRepository.findByActivoTrue();
         return ResponseEntity.ok(ApiResponse.success("Servicios obtenidos", servicios));
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<Servicio>> obtenerServicio(@PathVariable Long id) {
+        Servicio servicio = servicioRepository.findById(id).get();
+        return ResponseEntity.ok(ApiResponse.success("Servicio obtenidos", servicio));
+    }
     
     @GetMapping("/categoria/{categoria}")
     public ResponseEntity<ApiResponse<List<Servicio>>> obtenerServiciosPorCategoria(@PathVariable String categoria) {

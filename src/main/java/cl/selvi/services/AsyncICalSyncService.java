@@ -103,7 +103,7 @@ public class AsyncICalSyncService {
                 .onErrorResume(error -> {
                     log.error("Error sincronizando propiedad {}: {}", propiedad.getId(), error.getMessage());
                     return Mono.empty();
-                });
+                }).then();
     }
     
     private void procesarICalData(AirbnbPropiedad propiedad, String icalData) {

@@ -61,23 +61,13 @@ public class ReservaController {
     
     @PutMapping("/{id}/confirmar")
     public ResponseEntity<?> confirmarReserva(@PathVariable Long id, Authentication auth) {
-        try {
-            String proveedorId = getProveedorIdFromAuth(auth);
-            Reserva reserva = reservaService.confirmarReserva(id, proveedorId);
-            return ResponseEntity.ok(reserva);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        String proveedorId = getProveedorIdFromAuth(auth);
+        return ResponseEntity.ok(reservaService.confirmarReserva(id, proveedorId));
     }
     
     @PutMapping("/{id}/completar")
     public ResponseEntity<?> completarReserva(@PathVariable Long id) {
-        try {
-            Reserva reserva = reservaService.completarReserva(id);
-            return ResponseEntity.ok(reserva);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.ok(reservaService.completarReserva(id));
     }
     
     @GetMapping("/usuario/{usuarioId}")

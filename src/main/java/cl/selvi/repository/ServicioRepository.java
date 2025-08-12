@@ -8,6 +8,7 @@ import java.util.List;
 
 @Repository
 public interface ServicioRepository extends JpaRepository<Servicio, Long> {
+
     List<Servicio> findByCategoriaAndActivoTrue(Servicio.CategoriaServicio categoria);
     List<Servicio> findByActivoTrue();
 }

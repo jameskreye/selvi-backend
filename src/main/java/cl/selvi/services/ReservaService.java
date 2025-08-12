@@ -2,6 +2,8 @@ package cl.selvi.services;
 
 import cl.selvi.domain.*;
 import cl.selvi.dto.response.ReservaWithPaymentResult;
+import cl.selvi.exception.BusinessRuleException;
+import cl.selvi.exception.ResourceNotFoundException;
 import cl.selvi.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,7 @@ public class ReservaService {
     private final ReferidoService referidoService;
     private final MercadoPagoService mercadoPagoService;
     
-    private static final Double COMISION_SELVI = 0.20; // 20%
+    private static final Double COMISION_SELVI = 0.20; // 20%  agregar en app.yml
     
     /**
      * CREACIÓN DE RESERVA CON CÁLCULOS AUTOMÁTICOS
@@ -62,14 +64,14 @@ public class ReservaService {
         
         // RECARGO EMERGENCIA: +50% (Servicio urgente)
         if (reserva.isEsEmergencia()) {
-            Double recargo = montoBase * 0.5;
+            double recargo = montoBase * 0.5;
             reserva.setRecargoPorEmergencia(recargo);
             montoFinal += recargo;
         }
         
         // RECARGO EXPRESS: +100% (Servicio en 2 horas)
         if (reserva.isEsExpress()) {
-            Double recargo = montoBase * 1.0;
+            double recargo = montoBase * 1.0;
             reserva.setRecargoExpress(recargo);
             montoFinal += recargo;
         }
@@ -77,7 +79,7 @@ public class ReservaService {
         // RECARGO NOCTURNO: +30% (Después de las 20:00)
         LocalTime horaServicio = reserva.getFechaHoraServicio().toLocalTime();
         if (horaServicio.isAfter(LocalTime.of(20, 0))) {
-            Double recargo = montoBase * 0.3;
+            double recargo = montoBase * 0.3;
             reserva.setRecargoNocturno(recargo);
             montoFinal += recargo;
         }
@@ -85,13 +87,14 @@ public class ReservaService {
         // Recargo fin de semana (20%)
         int diaSemana = reserva.getFechaHoraServicio().getDayOfWeek().getValue();
         if (diaSemana >= 6) { // Sábado o domingo
-            Double recargo = montoBase * 0.2;
+            double recargo = montoBase * 0.2;
             reserva.setRecargoFinDeSemana(recargo);
             montoFinal += recargo;
         }
         
         // Costo de traslado entre comunas
-        String comunaProveedor = "Santiago"; // Simplificado
+
+        String comunaProveedor = "Santiago"; // Simplificado cambiar despues
         Double costoTraslado = geolocationService.calcularCostoTraslado(comunaProveedor, reserva.getComuna());
         reserva.setCostoTraslado(costoTraslado);
         montoFinal += costoTraslado;
@@ -100,14 +103,14 @@ public class ReservaService {
         Long usuarioId = Long.parseLong(reserva.getUsuarioId());
         Suscripcion suscripcion = suscripcionRepository.findByUsuarioIdAndActivaTrue(usuarioId).orElse(null);
         if (suscripcion != null) {
-            Double descuento = montoFinal * suscripcion.getDescuento();
+            double descuento = montoFinal * suscripcion.getDescuento();
             montoFinal -= descuento;
         }
         
         // Aplicar crédito acumulado del usuario
         Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
         if (usuario != null && usuario.getCreditoAcumulado() > 0) {
-            Double creditoAUsar = Math.min(usuario.getCreditoAcumulado(), montoFinal * 0.5); // Max 50% del total
+            double creditoAUsar = Math.min(usuario.getCreditoAcumulado(), montoFinal * 0.5); // Max 50% del total
             montoFinal -= creditoAUsar;
             usuario.setCreditoAcumulado(usuario.getCreditoAcumulado() - creditoAUsar);
             usuarioRepository.save(usuario);
@@ -130,10 +133,10 @@ public class ReservaService {
     
     public Reserva confirmarReserva(Long reservaId, String proveedorId) {
         Reserva reserva = reservaRepository.findById(reservaId)
-            .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Reserva", reservaId));
         
         if (!reserva.getProveedorId().equals(proveedorId)) {
-            throw new RuntimeException("No autorizado");
+            throw new BusinessRuleException("Proveedor: " + proveedorId + " no esta autorizado");
         }
         
         reserva.setEstado(Reserva.EstadoReserva.CONFIRMADO);
@@ -144,7 +147,7 @@ public class ReservaService {
     
     public Reserva completarReserva(Long reservaId) {
         Reserva reserva = reservaRepository.findById(reservaId)
-            .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Reserva", reservaId));
         
         reserva.setEstado(Reserva.EstadoReserva.COMPLETADO);
         reserva.setFechaCompletado(LocalDateTime.now());
