@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PagoMercadoPagoRepository extends JpaRepository<PagoMercadoPago, Long> {
-    Optional<PagoMercadoPago> findByReservaId(Long reservaId);
+public interface PagoMercadoPagoRepository extends JpaRepository<PagoMercadoPago, String> {
+    Optional<PagoMercadoPago> findByReservaId(String reservaId);
     Optional<PagoMercadoPago> findByPaymentId(String paymentId);
     Optional<PagoMercadoPago> findByPreferenceId(String preferenceId);
-    List<PagoMercadoPago> findByUsuarioId(Long usuarioId);
+    List<PagoMercadoPago> findByUsuarioId(String usuarioId);
     List<PagoMercadoPago> findByEstado(PagoMercadoPago.EstadoPago estado);
     List<PagoMercadoPago> findByMetodoPago(PagoMercadoPago.MetodoPago metodoPago);
 }

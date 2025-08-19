@@ -9,10 +9,9 @@ import java.time.LocalDateTime;
 @Table(name = "servicio_express")
 public class ServicioExpress {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long reservaId;
+    private String reservaId;
     private LocalDateTime tiempoLimite; // 2 horas máximo
     private Double recargoExpress = 1.0; // 100% recargo
     

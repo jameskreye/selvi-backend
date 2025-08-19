@@ -17,7 +17,7 @@ public class ExpressService {
     private final ProveedorRepository proveedorRepository;
     private final GeolocationService geolocationService;
     
-    public ServicioExpress crearServicioExpress(Long reservaId, String motivoUrgencia) {
+    public ServicioExpress crearServicioExpress(String reservaId, String motivoUrgencia) {
         Reserva reserva = reservaRepository.findById(reservaId)
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
         
@@ -35,7 +35,7 @@ public class ExpressService {
         return servicioExpressRepository.save(express);
     }
     
-    public void buscarProveedorExpress(Long servicioExpressId) {
+    public void buscarProveedorExpress(String servicioExpressId) {
         ServicioExpress express = servicioExpressRepository.findById(servicioExpressId)
                 .orElseThrow(() -> new RuntimeException("Servicio express no encontrado"));
         

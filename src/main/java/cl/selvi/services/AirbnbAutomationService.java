@@ -26,7 +26,7 @@ public class AirbnbAutomationService {
      * - Envía instrucciones completas al proveedor
      * - Todo sin intervención del host
      */
-    public ReservaAirbnb programarLimpiezaAutomatica(Long propiedadId, LocalDateTime checkOut, LocalDateTime checkIn, String nombreHuesped) {
+    public ReservaAirbnb programarLimpiezaAutomatica(String propiedadId, LocalDateTime checkOut, LocalDateTime checkIn, String nombreHuesped) {
         AirbnbPropiedad propiedad = propiedadRepository.findById(propiedadId)
                 .orElseThrow(() -> new RuntimeException("Propiedad no encontrada"));
         
@@ -36,7 +36,7 @@ public class AirbnbAutomationService {
         
         // CREAR RESERVA DE LIMPIEZA AUTOMÁTICA
         Reserva reservaLimpieza = new Reserva();
-        reservaLimpieza.setUsuarioId(propiedad.getUsuarioId().toString());
+        reservaLimpieza.setUsuarioId(propiedad.getUsuarioId());
         reservaLimpieza.setServicioId("1"); // Limpieza de hogar
         reservaLimpieza.setFechaHoraServicio(horaLimpieza);
         reservaLimpieza.setDuracionHoras(propiedad.getTiempoLimpiezaMinutos() / 60);
@@ -54,7 +54,7 @@ public class AirbnbAutomationService {
                 .toList();
         
         if (!proveedoresDisponibles.isEmpty()) {
-            reservaLimpieza.setProveedorId(proveedoresDisponibles.get(0).getId().toString());
+            reservaLimpieza.setProveedorId(proveedoresDisponibles.get(0).getId());
             reservaLimpieza.setEstado(Reserva.EstadoReserva.CONFIRMADO);
         }
         
@@ -101,7 +101,7 @@ public class AirbnbAutomationService {
         
         if (!proveedores.isEmpty()) {
             Proveedor proveedor = proveedores.get(0); // Tomar el primero disponible
-            reserva.setProveedorId(proveedor.getId().toString());
+            reserva.setProveedorId(proveedor.getId());
             reserva.setEstado(Reserva.EstadoReserva.CONFIRMADO);
             reservaRepository.save(reserva);
             

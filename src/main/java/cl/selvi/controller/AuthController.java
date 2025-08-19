@@ -2,8 +2,8 @@ package cl.selvi.controller;
 
 import cl.selvi.domain.Usuario;
 import cl.selvi.domain.Proveedor;
-import cl.selvi.dto.ApiResponse;
 import cl.selvi.dto.AuthResponse;
+import cl.selvi.dto.SelviApiResponse;
 import cl.selvi.dto.UsuarioRegistroRequest;
 import cl.selvi.dto.LoginRequest;
 import cl.selvi.dto.response.AuthenticationResult;
@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
-
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -23,9 +22,9 @@ public class AuthController {
     private final AuthService authService;
     
     @PostMapping("/usuario/registro")
-    public ResponseEntity<ApiResponse<AuthResponse>> registrarUsuario(@Valid @RequestBody UsuarioRegistroRequest request) {
+
+    public ResponseEntity<SelviApiResponse<AuthResponse>> registrarUsuario(@Valid @RequestBody UsuarioRegistroRequest request) {
         try {
-            // Convertir DTO a entidad Usuario
             Usuario usuario = new Usuario();
             usuario.setNombre(request.getNombre());
             usuario.setEmail(request.getEmail());
@@ -42,14 +41,15 @@ public class AuthController {
                 result.getReferralCode()
             );
             
-            return ResponseEntity.ok(ApiResponse.success("Usuario registrado exitosamente", response));
+            return ResponseEntity.ok(SelviApiResponse.success("Usuario registrado exitosamente", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
     
     @PostMapping("/proveedor/registro")
-    public ResponseEntity<ApiResponse<AuthResponse>> registrarProveedor(@Valid @RequestBody Proveedor proveedor) {
+
+    public ResponseEntity<SelviApiResponse<AuthResponse>> registrarProveedor(@Valid @RequestBody Proveedor proveedor) {
         try {
             AuthenticationResult result = authService.registrarProveedor(proveedor);
             AuthResponse response = AuthResponse.proveedor(
@@ -57,14 +57,15 @@ public class AuthController {
                 (Proveedor) result.getUser()
             );
             
-            return ResponseEntity.ok(ApiResponse.success("Proveedor registrado exitosamente", response));
+            return ResponseEntity.ok(SelviApiResponse.success("Proveedor registrado exitosamente", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
     
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+
+    public ResponseEntity<SelviApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         try {
             AuthenticationResult result = authService.login(request.getEmail(), request.getPassword());
             
@@ -83,9 +84,9 @@ public class AuthController {
                 );
             }
             
-            return ResponseEntity.ok(ApiResponse.success("Login exitoso", response));
+            return ResponseEntity.ok(SelviApiResponse.success("Login exitoso", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
 }

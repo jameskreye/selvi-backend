@@ -9,11 +9,10 @@ import java.time.LocalDateTime;
 @Table(name = "reserva_airbnb")
 public class ReservaAirbnb {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long propiedadId;
-    private Long reservaLimpiezaId; // FK a Reserva
+    private String propiedadId;
+    private String reservaLimpiezaId; // FK a Reserva
     
     // Datos del huésped
     private String nombreHuesped;

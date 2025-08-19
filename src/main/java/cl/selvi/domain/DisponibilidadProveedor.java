@@ -10,10 +10,9 @@ import java.time.LocalTime;
 @Table(name = "disponibilidad_proveedor")
 public class DisponibilidadProveedor {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long proveedorId;
+    private String proveedorId;
     private LocalDate fecha;
     private LocalTime horaInicio;
     private LocalTime horaFin;

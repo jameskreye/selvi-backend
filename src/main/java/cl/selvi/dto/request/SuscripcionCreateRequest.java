@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class SuscripcionCreateRequest {
     @NotNull(message = "Usuario ID es requerido")
-    private Long usuarioId;
+    private String usuarioId;
     
     @NotNull(message = "Tipo de suscripción es requerido")
     private Suscripcion.TipoSuscripcion tipo;

@@ -1,17 +1,19 @@
 package cl.selvi.controller;
 
 import cl.selvi.domain.Reserva;
-import cl.selvi.dto.ApiResponse;
 import cl.selvi.dto.ReservaConPagoResponse;
+import cl.selvi.dto.SelviApiResponse;
 import cl.selvi.dto.request.ReservaCreateRequest;
 import cl.selvi.dto.response.ReservaWithPaymentResult;
 import cl.selvi.services.ReservaService;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -22,30 +24,11 @@ public class ReservaController {
     
     private final ReservaService reservaService;
     
-    /**
-     * CREAR RESERVA CON PAGO MERCADOPAGO
-     * - Calcula monto final con recargos/descuentos
-     * - Genera link de pago automáticamente
-     * - Usuario debe pagar para confirmar reserva
-     */
     @PostMapping
-    public ResponseEntity<ApiResponse<ReservaConPagoResponse>> crearReserva(@Valid @RequestBody ReservaCreateRequest request) {
+    public ResponseEntity<SelviApiResponse<ReservaConPagoResponse>> crearReserva(@Valid @RequestBody ReservaCreateRequest request) {
         try {
-            // Convertir DTO a entidad
-            Reserva reserva = new Reserva();
-            reserva.setUsuarioId(request.getUsuarioId().toString());
-            reserva.setProveedorId(request.getProveedorId() != null ? request.getProveedorId().toString() : null);
-            reserva.setServicioId(request.getServicioId().toString());
-            reserva.setFechaHoraServicio(request.getFechaHoraServicio());
-            reserva.setDuracionHoras(request.getDuracionHoras());
-            reserva.setDireccionServicio(request.getDireccionServicio());
-            reserva.setComuna(request.getComuna());
-            reserva.setNotasCliente(request.getNotasCliente());
-            reserva.setMontoTotal(request.getMontoTotal());
-            reserva.setEsEmergencia(request.isEsEmergencia());
-            reserva.setEsExpress(request.isEsExpress());
-            reserva.setPropinaSugerida(request.isPropinaSugerida());
-            
+            Reserva reserva = getReserva(request);
+
             ReservaWithPaymentResult resultado = reservaService.crearReservaConPago(reserva);
             
             ReservaConPagoResponse response = ReservaConPagoResponse.crear(
@@ -53,40 +36,58 @@ public class ReservaController {
                 resultado.getPaymentLink()
             );
             
-            return ResponseEntity.ok(ApiResponse.success("Reserva creada exitosamente", response));
+            return ResponseEntity.ok(SelviApiResponse.success("Reserva creada exitosamente", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
-    
+
+    @NotNull
+    private static Reserva getReserva(ReservaCreateRequest request) {
+        Reserva reserva = new Reserva();
+        reserva.setUsuarioId(request.getUsuarioId().toString());
+        reserva.setProveedorId(request.getProveedorId() != null ? request.getProveedorId().toString() : null);
+        reserva.setServicioId(request.getServicioId().toString());
+        reserva.setFechaHoraServicio(request.getFechaHoraServicio());
+        reserva.setDuracionHoras(request.getDuracionHoras());
+        reserva.setDireccionServicio(request.getDireccionServicio());
+        reserva.setComuna(request.getComuna());
+        reserva.setNotasCliente(request.getNotasCliente());
+        reserva.setMontoTotal(request.getMontoTotal());
+        reserva.setEsEmergencia(request.isEsEmergencia());
+        reserva.setEsExpress(request.isEsExpress());
+        reserva.setPropinaSugerida(request.isPropinaSugerida());
+        return reserva;
+    }
+
     @PutMapping("/{id}/confirmar")
-    public ResponseEntity<?> confirmarReserva(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<SelviApiResponse<Reserva>> confirmarReserva(@PathVariable String id, Authentication auth) {
         String proveedorId = getProveedorIdFromAuth(auth);
-        return ResponseEntity.ok(reservaService.confirmarReserva(id, proveedorId));
+        var reserva = reservaService.confirmarReserva(id, proveedorId);
+        return ResponseEntity.ok(SelviApiResponse.success("Reserva confirmada", reserva));
     }
     
     @PutMapping("/{id}/completar")
-    public ResponseEntity<?> completarReserva(@PathVariable Long id) {
-        return ResponseEntity.ok(reservaService.completarReserva(id));
+    public ResponseEntity<SelviApiResponse<Reserva>>  completarReserva(@PathVariable String id) {
+        return ResponseEntity.ok(SelviApiResponse.success(reservaService.completarReserva(id)));
     }
     
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<Reserva>> obtenerReservasUsuario(@PathVariable String usuarioId) {
-        return ResponseEntity.ok(reservaService.obtenerReservasUsuario(usuarioId));
+    public ResponseEntity<SelviApiResponse<List<Reserva>>> obtenerReservasUsuario(@PathVariable String usuarioId) {
+        return ResponseEntity.ok(SelviApiResponse.success(reservaService.obtenerReservasUsuario(usuarioId)));
     }
     
     @GetMapping("/proveedor/{proveedorId}")
-    public ResponseEntity<List<Reserva>> obtenerReservasProveedor(@PathVariable String proveedorId) {
-        return ResponseEntity.ok(reservaService.obtenerReservasProveedor(proveedorId));
+    public ResponseEntity<SelviApiResponse<List<Reserva>>> obtenerReservasProveedor(@PathVariable String proveedorId) {
+        return ResponseEntity.ok(SelviApiResponse.success(reservaService.obtenerReservasProveedor(proveedorId)));
     }
     
     @GetMapping("/proveedor/{proveedorId}/pendientes")
-    public ResponseEntity<List<Reserva>> obtenerSolicitudesPendientes(@PathVariable String proveedorId) {
-        return ResponseEntity.ok(reservaService.obtenerSolicitudesPendientes(proveedorId));
+    public ResponseEntity<SelviApiResponse<List<Reserva>>> obtenerSolicitudesPendientes(@PathVariable String proveedorId) {
+        return ResponseEntity.ok(SelviApiResponse.success(reservaService.obtenerSolicitudesPendientes(proveedorId)));
     }
     
     private String getProveedorIdFromAuth(Authentication auth) {
-        // Implementar lógica para obtener ID del proveedor desde el token
         return "temp-proveedor-id";
     }
 }

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ReservaAirbnbRepository extends JpaRepository<ReservaAirbnb, Long> {
-    List<ReservaAirbnb> findByPropiedadId(Long propiedadId);
+public interface ReservaAirbnbRepository extends JpaRepository<ReservaAirbnb, String> {
+    List<ReservaAirbnb> findByPropiedadId(String propiedadId);
     List<ReservaAirbnb> findByEstado(ReservaAirbnb.EstadoLimpiezaAirbnb estado);
 }

@@ -9,10 +9,9 @@ import java.time.LocalDateTime;
 @Table(name = "verificacion_proveedor")
 public class VerificacionProveedor {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long proveedorId;
+    private String proveedorId;
     
     @Enumerated(EnumType.STRING)
     private TipoVerificacion tipo;

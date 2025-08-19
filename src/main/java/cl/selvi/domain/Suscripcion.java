@@ -9,10 +9,9 @@ import java.time.LocalDateTime;
 @Table(name = "suscripciones")
 public class Suscripcion {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long usuarioId;
+    private String usuarioId;
     
     @Enumerated(EnumType.STRING)
     private TipoSuscripcion tipo;

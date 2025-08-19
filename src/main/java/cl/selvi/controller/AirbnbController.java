@@ -3,13 +3,14 @@ package cl.selvi.controller;
 import cl.selvi.domain.AirbnbPropiedad;
 import cl.selvi.domain.ReservaAirbnb;
 import cl.selvi.domain.EventoCalendario;
-import cl.selvi.dto.ApiResponse;
+import cl.selvi.dto.SelviApiResponse;
 import cl.selvi.dto.AirbnbListingResponse;
 import cl.selvi.repository.AirbnbPropiedadRepository;
 import cl.selvi.repository.EventoCalendarioRepository;
 import cl.selvi.services.AirbnbAutomationService;
 import cl.selvi.services.ICalSyncService;
 import cl.selvi.services.AsyncICalSyncService;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,11 +19,20 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/airbnb")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
+@Tag(name = "Airbnb Automation", description = "Automatización completa de limpiezas Airbnb con sincronización iCal")
 public class AirbnbController {
     
     private final AirbnbPropiedadRepository propiedadRepository;
@@ -31,30 +41,35 @@ public class AirbnbController {
     private final ICalSyncService iCalSyncService;
     private final AsyncICalSyncService asyncICalSyncService;
     
-    /**
-     * REGISTRO DE LISTING AIRBNB
-     * - Host registra su propiedad una sola vez
-     * - Incluye URL iCal para sincronización automática
-     * - Sistema programa limpiezas automáticamente desde este momento
-     * - Requiere: ID listing, dirección, código acceso, iCal URL
-     */
     @PostMapping("/registrar-listing")
-    public ResponseEntity<ApiResponse<AirbnbListingResponse>> registrarListing(@RequestBody Map<String, Object> request) {
+    @Operation(
+        summary = "Registrar propiedad Airbnb",
+        description = "Registra una propiedad Airbnb para automatización completa de limpiezas. " +
+                     "Incluye sincronización iCal automática y programación de servicios."
+    )
+    @SecurityRequirement(name = "Bearer Authentication")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Propiedad registrada exitosamente",
+            content = @Content(mediaType = "application/json",
+                schema = @Schema(implementation = SelviApiResponse.class),
+                examples = @ExampleObject(value = "{\"success\": true, \"message\": \"Listing registrado exitosamente\", \"data\": {\"id\": \"prop-123\", \"airbnbListingId\": \"12345\", \"sincronizacionActiva\": true}}"))),
+        @ApiResponse(responseCode = "400", description = "Error en el registro",
+            content = @Content(mediaType = "application/json",
+                examples = @ExampleObject(value = "{\"success\": false, \"message\": \"URL iCal inválida\"}")))    
+    })
+    public ResponseEntity<SelviApiResponse<AirbnbListingResponse>> registrarListing(@RequestBody Map<String, Object> request) {
         try {
-            // DATOS DEL HOST (Propietario del Airbnb)
-            Long usuarioId = Long.parseLong(request.get("usuarioId").toString());
+            String usuarioId = request.get("usuarioId").toString();
             String nombreHost = request.get("nombreHost").toString();
             String emailHost = request.get("emailHost").toString();
             String telefonoHost = request.get("telefonoHost").toString();
             
-            // DATOS DEL LISTING (Información crítica para automatización)
-            String airbnbListingId = request.get("airbnbListingId").toString(); // ID único de Airbnb
-            String nombre = request.get("nombre").toString(); // Nombre del depto
-            String direccion = request.get("direccion").toString(); // Dirección exacta
-            String comuna = request.get("comuna").toString(); // Para asignar proveedores
-            String icalUrl = request.get("icalUrl").toString(); // URL calendario .ics
+            String airbnbListingId = request.get("airbnbListingId").toString();
+            String nombre = request.get("nombre").toString();
+            String direccion = request.get("direccion").toString();
+            String comuna = request.get("comuna").toString();
+            String icalUrl = request.get("icalUrl").toString();
             
-            // Crear propiedad
             AirbnbPropiedad propiedad = new AirbnbPropiedad();
             propiedad.setUsuarioId(usuarioId);
             propiedad.setAirbnbListingId(airbnbListingId);
@@ -66,35 +81,51 @@ public class AirbnbController {
             propiedad.setHabitaciones(Integer.parseInt(request.get("habitaciones").toString()));
             propiedad.setBanos(Integer.parseInt(request.get("banos").toString()));
             
-            // INSTRUCCIONES PARA PROVEEDOR (Información crítica)
-            propiedad.setCodigoAcceso((String) request.get("codigoAcceso")); // Cómo entrar
-            propiedad.setInstruccionesAcceso((String) request.get("instruccionesAcceso")); // Portería, ascensor
-            propiedad.setInstruccionesLimpieza((String) request.get("instruccionesLimpieza")); // Qué limpiar
-            propiedad.setContactoEmergencia(telefonoHost); // Teléfono del host
+            propiedad.setCodigoAcceso((String) request.get("codigoAcceso"));
+            propiedad.setInstruccionesAcceso((String) request.get("instruccionesAcceso"));
+            propiedad.setInstruccionesLimpieza((String) request.get("instruccionesLimpieza"));
+            propiedad.setContactoEmergencia(telefonoHost);
             
             AirbnbPropiedad saved = propiedadRepository.save(propiedad);
-            
-            // SINCRONIZACIÓN INMEDIATA DEL CALENDARIO (ASÍNCRONA)
-            // Descarga reservas existentes y programa limpiezas pendientes
             asyncICalSyncService.sincronizarCalendarioAsync(saved);
             
             AirbnbListingResponse response = AirbnbListingResponse.registroExitoso(saved);
-            return ResponseEntity.ok(ApiResponse.success("Listing registrado exitosamente", response));
+            return ResponseEntity.ok(SelviApiResponse.success("Listing registrado exitosamente", response));
             
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
     
     @GetMapping("/propiedades/{usuarioId}")
-    public ResponseEntity<List<AirbnbPropiedad>> obtenerPropiedades(@PathVariable Long usuarioId) {
-        return ResponseEntity.ok(propiedadRepository.findByUsuarioIdAndActivaTrue(usuarioId));
+    @Operation(
+        summary = "Obtener propiedades del host",
+        description = "Lista todas las propiedades Airbnb registradas por un host específico."
+    )
+    @SecurityRequirement(name = "Bearer Authentication")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Propiedades obtenidas exitosamente"),
+        @ApiResponse(responseCode = "401", description = "No autorizado - Token requerido")
+    })
+    public ResponseEntity<SelviApiResponse<List<AirbnbPropiedad>>> obtenerPropiedades(
+        @Parameter(description = "ID del usuario host", required = true) @PathVariable String usuarioId) {
+        return ResponseEntity.ok(SelviApiResponse.success("Propiedades obtenidas",
+            propiedadRepository.findByUsuarioIdAndActivaTrue(usuarioId)));
     }
     
     @PostMapping("/programar-limpieza")
+    @Operation(
+        summary = "Programar limpieza automática",
+        description = "Programa automáticamente una limpieza entre check-out y check-in de huéspedes."
+    )
+    @SecurityRequirement(name = "Bearer Authentication")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Limpieza programada exitosamente"),
+        @ApiResponse(responseCode = "400", description = "Error en la programación")
+    })
     public ResponseEntity<?> programarLimpiezaAutomatica(@RequestBody Map<String, Object> request) {
         try {
-            Long propiedadId = Long.parseLong(request.get("propiedadId").toString());
+            String propiedadId = request.get("propiedadId").toString();
             String nombreHuesped = request.get("nombreHuesped").toString();
             
             DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
@@ -104,36 +135,27 @@ public class AirbnbController {
             ReservaAirbnb reserva = automationService.programarLimpiezaAutomatica(
                 propiedadId, checkOut, checkIn, nombreHuesped
             );
-            
-            return ResponseEntity.ok(Map.of(
-                "mensaje", "Limpieza programada automáticamente",
-                "reservaAirbnb", reserva
-            ));
+
+            return ResponseEntity.ok(SelviApiResponse.success("Limpieza programada automáticamente", reserva));
             
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
-    }
-    
-    @PostMapping("/webhook/reserva")
-    public ResponseEntity<?> webhookReservaAirbnb(@RequestBody Map<String, Object> airbnbData) {
-        // Webhook para recibir datos directamente de Airbnb
-        try {
-            // Procesar datos de Airbnb y programar limpieza automática
-            System.out.println("Webhook Airbnb recibido: " + airbnbData);
-            
-            // Aquí procesarías los datos reales de Airbnb
-            return ResponseEntity.ok(Map.of("status", "processed"));
-            
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
     
     @PostMapping("/configurar-ical")
-    public ResponseEntity<?> configurarICal(@RequestBody Map<String, Object> request) {
+    @Operation(
+        summary = "Configurar sincronización iCal",
+        description = "Configura la URL iCal de Airbnb para sincronización automática de reservas."
+    )
+    @SecurityRequirement(name = "Bearer Authentication")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "iCal configurado exitosamente"),
+        @ApiResponse(responseCode = "400", description = "Error en la configuración")
+    })
+    public ResponseEntity<SelviApiResponse<AirbnbPropiedad>> configurarICal(@RequestBody Map<String, Object> request) {
         try {
-            Long propiedadId = Long.parseLong(request.get("propiedadId").toString());
+            String propiedadId = request.get("propiedadId").toString();
             String icalUrl = request.get("icalUrl").toString();
             
             AirbnbPropiedad propiedad = propiedadRepository.findById(propiedadId)
@@ -143,39 +165,25 @@ public class AirbnbController {
             propiedad.setSincronizacionActiva(true);
             propiedadRepository.save(propiedad);
             
-            // Sincronizar inmediatamente
             iCalSyncService.sincronizarCalendario(propiedad);
-            
-            return ResponseEntity.ok(Map.of(
-                "mensaje", "iCal configurado y sincronizado",
-                "propiedad", propiedad
-            ));
+
+            return ResponseEntity.ok(SelviApiResponse.success(propiedad));
             
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
-    }
-    
-    @PostMapping("/sincronizar-ical/{propiedadId}")
-    public ResponseEntity<?> sincronizarICal(@PathVariable Long propiedadId) {
-        try {
-            AirbnbPropiedad propiedad = propiedadRepository.findById(propiedadId)
-                    .orElseThrow(() -> new RuntimeException("Propiedad no encontrada"));
-            
-            iCalSyncService.sincronizarCalendario(propiedad);
-            
-            return ResponseEntity.ok(Map.of("mensaje", "Calendario sincronizado exitosamente"));
-            
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(SelviApiResponse.error(e.getMessage()));
         }
     }
     
     @GetMapping("/calendario/{propiedadId}")
-    public ResponseEntity<List<EventoCalendario>> obtenerCalendario(@PathVariable Long propiedadId) {
+    @Operation(
+        summary = "Obtener calendario de la propiedad",
+        description = "Obtiene los eventos del calendario de una propiedad Airbnb específica."
+    )
+    public ResponseEntity<SelviApiResponse<List<EventoCalendario>>> obtenerCalendario(
+        @Parameter(description = "ID de la propiedad", required = true) @PathVariable String propiedadId) {
         List<EventoCalendario> eventos = eventoRepository.findByPropiedadIdAndFechaInicioAfter(
             propiedadId, LocalDateTime.now().minusDays(30)
         );
-        return ResponseEntity.ok(eventos);
+        return ResponseEntity.ok(SelviApiResponse.success(eventos));
     }
 }

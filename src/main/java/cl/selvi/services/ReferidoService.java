@@ -38,7 +38,7 @@ public class ReferidoService {
         return codigo;
     }
     
-    public void procesarReferido(Long usuarioReferidoId, String codigoReferido) {
+    public void procesarReferido(String usuarioReferidoId, String codigoReferido) {
         if (codigoReferido == null || codigoReferido.isEmpty()) return;
         
         Usuario usuarioReferidor = usuarioRepository.findByMiCodigoReferido(codigoReferido)
@@ -61,7 +61,7 @@ public class ReferidoService {
      * - Referido recibe: $3.000 en crédito
      * - Créditos se aplican automáticamente en futuras reservas
      */
-    public void activarBonusReferido(Long usuarioReferidoId, Long reservaId) {
+    public void activarBonusReferido(String usuarioReferidoId, String reservaId) {
         ReferidoUsuario referido = referidoRepository.findByUsuarioReferidoId(usuarioReferidoId)
                 .orElse(null);
         

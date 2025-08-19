@@ -68,38 +68,55 @@ mvn spring-boot:run
 
 La aplicación estará disponible en: `http://localhost:8080`
 
-## 📚 API Endpoints
+## 📚 Documentación API
 
-### Autenticación
+### **🔗 Swagger UI (Recomendado)**
+Documentación interactiva completa disponible en:
+```
+http://localhost:8080/swagger-ui.html
+```
+
+**Características:**
+- ✅ Interfaz interactiva para probar endpoints
+- ✅ Autenticación JWT integrada
+- ✅ Ejemplos de request/response
+- ✅ Documentación detallada de cada endpoint
+- ✅ Esquemas de datos completos
+
+### **📋 Endpoints Principales**
+
+#### Autenticación
 - `POST /api/auth/usuario/registro` - Registro de usuario
 - `POST /api/auth/proveedor/registro` - Registro de proveedor
 - `POST /api/auth/login` - Login
 
-### Servicios
+#### Servicios
 - `GET /api/servicios` - Listar todos los servicios
 - `GET /api/servicios/categoria/{categoria}` - Servicios por categoría
 - `GET /api/servicios/buscar?servicio=X&zona=Y` - Buscar proveedores
 
-### Reservas
+#### Reservas
 - `POST /api/reservas` - Crear reserva
 - `PUT /api/reservas/{id}/confirmar` - Confirmar reserva (proveedor)
 - `PUT /api/reservas/{id}/completar` - Completar reserva
 - `GET /api/reservas/usuario/{id}` - Historial usuario
 - `GET /api/reservas/proveedor/{id}` - Historial proveedor
 
-### Calificaciones
+#### Calificaciones
 - `POST /api/calificaciones` - Crear calificación
 - `GET /api/calificaciones/{id}` - Ver calificaciones
 
-### Servicios Express
+#### Servicios Express
 - `POST /api/express/crear` - Crear servicio express
 - `GET /api/express/pendientes` - Servicios express pendientes
 - `POST /api/express/{id}/buscar-proveedor` - Buscar proveedor express
 
-### Suscripciones
+#### Suscripciones
 - `POST /api/suscripciones/crear` - Crear suscripción
 - `GET /api/suscripciones/usuario/{id}` - Ver suscripción usuario
 - `PUT /api/suscripciones/{id}/cancelar` - Cancelar suscripción
+
+> 💡 **Tip**: Para documentación completa con ejemplos y testing interactivo, usa Swagger UI
 
 ## 🧪 Ejemplos de Uso
 

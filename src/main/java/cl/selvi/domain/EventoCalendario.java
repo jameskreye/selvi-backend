@@ -9,10 +9,9 @@ import java.time.LocalDateTime;
 @Table(name = "evento_calendario")
 public class EventoCalendario {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long propiedadId;
+    private String propiedadId;
     private String eventoId; // ID único del evento en iCal
     
     private String titulo;
@@ -25,7 +24,7 @@ public class EventoCalendario {
     
     private String nombreHuesped;
     private boolean limpiezaProgramada = false;
-    private Long reservaLimpiezaId;
+    private String reservaLimpiezaId;
     
     private LocalDateTime fechaSincronizacion = LocalDateTime.now();
     

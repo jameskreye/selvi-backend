@@ -12,8 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "calificaciones")
 public class Calificacion {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
     @NotBlank
     private String reservaId;

@@ -9,11 +9,10 @@ import java.time.LocalDateTime;
 @Table(name = "referido_usuario")
 public class ReferidoUsuario {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long usuarioReferidorId; // Quien refiere
-    private Long usuarioReferidoId; // Quien fue referido
+    private String usuarioReferidorId; // Quien refiere
+    private String usuarioReferidoId; // Quien fue referido
     private String codigoReferido;
     
     @Enumerated(EnumType.STRING)
@@ -26,7 +25,7 @@ public class ReferidoUsuario {
     private LocalDateTime fechaPrimerServicio;
     private LocalDateTime fechaBonusAplicado;
     
-    private Long reservaActivadoraId; // Primera reserva que activa el bonus
+    private String reservaActivadoraId; // Primera reserva que activa el bonus
     
     public enum EstadoReferido {
         PENDIENTE, // Usuario registrado pero no ha usado servicio

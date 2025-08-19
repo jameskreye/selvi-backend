@@ -47,7 +47,7 @@ public class ReservaService {
         String linkPago = mercadoPagoService.crearPreferenciaPago(savedReserva.getId());
         
         // ACTIVAR BONUS DE REFERIDO SI ES PRIMER SERVICIO
-        referidoService.activarBonusReferido(Long.parseLong(reserva.getUsuarioId()), savedReserva.getId());
+        referidoService.activarBonusReferido(reserva.getUsuarioId(), savedReserva.getId());
         
         return ReservaWithPaymentResult.create(savedReserva, linkPago);
     }
@@ -100,7 +100,7 @@ public class ReservaService {
         montoFinal += costoTraslado;
         
         // DESCUENTO SUSCRIPCIÓN: 10-35% según plan
-        Long usuarioId = Long.parseLong(reserva.getUsuarioId());
+        String usuarioId = reserva.getUsuarioId();
         Suscripcion suscripcion = suscripcionRepository.findByUsuarioIdAndActivaTrue(usuarioId).orElse(null);
         if (suscripcion != null) {
             double descuento = montoFinal * suscripcion.getDescuento();
@@ -131,7 +131,7 @@ public class ReservaService {
         reserva.setMontoProveedor(montoFinal - comision + reserva.getPropina()); // Proveedor recibe propina completa
     }
     
-    public Reserva confirmarReserva(Long reservaId, String proveedorId) {
+    public Reserva confirmarReserva(String reservaId, String proveedorId) {
         Reserva reserva = reservaRepository.findById(reservaId)
             .orElseThrow(() -> new ResourceNotFoundException("Reserva", reservaId));
         
@@ -145,7 +145,7 @@ public class ReservaService {
         return reservaRepository.save(reserva);
     }
     
-    public Reserva completarReserva(Long reservaId) {
+    public Reserva completarReserva(String reservaId) {
         Reserva reserva = reservaRepository.findById(reservaId)
             .orElseThrow(() -> new ResourceNotFoundException("Reserva", reservaId));
         

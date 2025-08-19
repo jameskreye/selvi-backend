@@ -52,7 +52,7 @@ public class MercadoPagoService {
      * - Calcula comisiones automáticamente
      * - Válido por 24 horas
      */
-    public String crearPreferenciaPago(Long reservaId) {
+    public String crearPreferenciaPago(String reservaId) {
         try {
             // Configurar MercadoPago
             MercadoPagoConfig.setAccessToken(accessToken);
@@ -60,8 +60,8 @@ public class MercadoPagoService {
             Reserva reserva = reservaRepository.findById(reservaId)
                     .orElseThrow(() -> new ResourceNotFoundException("Reserva", reservaId));
             
-            Usuario usuario = usuarioRepository.findById(Long.parseLong(reserva.getUsuarioId()))
-                    .orElseThrow(() -> new ResourceNotFoundException("Usuario", Long.parseLong(reserva.getUsuarioId())));
+            Usuario usuario = usuarioRepository.findById(reserva.getUsuarioId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Usuario", reserva.getUsuarioId()));
             
             // CREAR ITEM DE PAGO
             PreferenceItemRequest itemRequest = PreferenceItemRequest.builder()
@@ -112,7 +112,7 @@ public class MercadoPagoService {
             // GUARDAR PAGO EN BD
             PagoMercadoPago pago = new PagoMercadoPago();
             pago.setReservaId(reservaId);
-            pago.setUsuarioId(Long.parseLong(reserva.getUsuarioId()));
+            pago.setUsuarioId(reserva.getUsuarioId());
             pago.setPreferenceId(preference.getId());
             pago.setMontoTotal(reserva.getMontoTotal());
             pago.setComisionSelvi(reserva.getComisionSelvi());
@@ -199,7 +199,7 @@ public class MercadoPagoService {
      * - Consulta estado actual del pago
      * - Útil para verificaciones manuales
      */
-    public PagoMercadoPago obtenerEstadoPago(Long reservaId) {
+    public PagoMercadoPago obtenerEstadoPago(String reservaId) {
         return pagoRepository.findByReservaId(reservaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Pago para reserva", reservaId));
     }

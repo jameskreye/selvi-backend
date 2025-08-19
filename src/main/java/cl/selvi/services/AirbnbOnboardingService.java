@@ -17,7 +17,7 @@ public class AirbnbOnboardingService {
     private final AirbnbPropiedadRepository propiedadRepository;
     private final ICalSyncService iCalSyncService;
     
-    public String generarInstruccionesParaHost(Long usuarioId) {
+    public String generarInstruccionesParaHost(String usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         
@@ -79,7 +79,7 @@ public class AirbnbOnboardingService {
         );
     }
     
-    public void testearSincronizacion(Long propiedadId) {
+    public void testearSincronizacion(String propiedadId) {
         AirbnbPropiedad propiedad = propiedadRepository.findById(propiedadId)
                 .orElseThrow(() -> new RuntimeException("Propiedad no encontrada"));
         

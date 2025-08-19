@@ -9,10 +9,9 @@ import java.time.LocalDateTime;
 @Table(name = "airbnb_propiedades")
 public class AirbnbPropiedad {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long usuarioId; // Propietario del Airbnb (Host)
+    private String usuarioId; // Propietario del Airbnb (Host)
     
     // Información del Listing
     private String airbnbListingId; // ID único del listing en Airbnb

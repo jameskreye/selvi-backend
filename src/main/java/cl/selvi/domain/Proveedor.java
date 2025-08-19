@@ -13,8 +13,7 @@ import java.util.Map;
 @Table(name = "proveedores")
 public class Proveedor {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
     @NotBlank
     private String nombre;

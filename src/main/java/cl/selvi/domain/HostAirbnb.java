@@ -10,10 +10,9 @@ import java.util.List;
 @Table(name = "host_airbnb")
 public class HostAirbnb {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long usuarioId; // Usuario en sistema Selvi
+    private String usuarioId; // Usuario en sistema Selvi
     
     // Información del Host
     private String nombreHost;

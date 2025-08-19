@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface EventoCalendarioRepository extends JpaRepository<EventoCalendario, Long> {
+public interface EventoCalendarioRepository extends JpaRepository<EventoCalendario, String> {
     
-    Optional<EventoCalendario> findByPropiedadIdAndEventoId(Long propiedadId, String eventoId);
+    Optional<EventoCalendario> findByPropiedadIdAndEventoId(String propiedadId, String eventoId);
     
-    List<EventoCalendario> findByPropiedadIdAndFechaInicioAfter(Long propiedadId, LocalDateTime fecha);
+    List<EventoCalendario> findByPropiedadIdAndFechaInicioAfter(String propiedadId, LocalDateTime fecha);
     
     @Query("SELECT e FROM EventoCalendario e WHERE e.propiedadId = :propiedadId AND e.fechaInicio > :fechaFin ORDER BY e.fechaInicio ASC LIMIT 1")
-    Optional<EventoCalendario> findSiguienteEvento(@Param("propiedadId") Long propiedadId, @Param("fechaFin") LocalDateTime fechaFin);
+    Optional<EventoCalendario> findSiguienteEvento(@Param("propiedadId") String propiedadId, @Param("fechaFin") LocalDateTime fechaFin);
     
-    List<EventoCalendario> findByPropiedadIdAndLimpiezaProgramadaFalse(Long propiedadId);
+    List<EventoCalendario> findByPropiedadIdAndLimpiezaProgramadaFalse(String propiedadId);
 }

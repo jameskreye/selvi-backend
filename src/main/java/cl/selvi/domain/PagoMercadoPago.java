@@ -9,11 +9,10 @@ import java.time.LocalDateTime;
 @Table(name = "pago_mercadopago")
 public class PagoMercadoPago {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
-    private Long reservaId;
-    private Long usuarioId;
+    private String reservaId;
+    private String usuarioId;
     
     // DATOS DE MERCADOPAGO
     private String mercadoPagoId; // ID del pago en MercadoPago

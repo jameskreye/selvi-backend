@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface CalificacionRepository extends JpaRepository<Calificacion, Long> {
+public interface CalificacionRepository extends JpaRepository<Calificacion, String> {
     List<Calificacion> findByCalificadoId(String calificadoId);
     boolean existsByReservaIdAndCalificadorId(String reservaId, String calificadorId);
 }

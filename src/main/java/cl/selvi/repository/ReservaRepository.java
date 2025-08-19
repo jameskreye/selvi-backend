@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ReservaRepository extends JpaRepository<Reserva, Long> {
+public interface ReservaRepository extends JpaRepository<Reserva, String> {
     List<Reserva> findByUsuarioIdOrderByFechaCreacionDesc(String usuarioId);
     List<Reserva> findByProveedorIdOrderByFechaCreacionDesc(String proveedorId);
     List<Reserva> findByProveedorIdAndEstado(String proveedorId, Reserva.EstadoReserva estado);

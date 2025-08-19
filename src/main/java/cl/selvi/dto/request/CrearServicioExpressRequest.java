@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 @Data
 public class CrearServicioExpressRequest {
     @NotNull(message = "reservaId es requerido")
-    private Long reservaId;
+    private String reservaId;
 
     @NotBlank(message = "motivoUrgencia es requerido")
     private String motivoUrgencia;

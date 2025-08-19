@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ServicioExpressRepository extends JpaRepository<ServicioExpress, Long> {
-    Optional<ServicioExpress> findByReservaId(Long reservaId);
+public interface ServicioExpressRepository extends JpaRepository<ServicioExpress, String> {
+    Optional<ServicioExpress> findByReservaId(String reservaId);
     List<ServicioExpress> findByEstado(ServicioExpress.EstadoExpress estado);
 }

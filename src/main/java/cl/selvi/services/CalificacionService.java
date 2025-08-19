@@ -42,14 +42,14 @@ public class CalificacionService {
             
             if (tipoCalificado == Calificacion.TipoCalificador.USUARIO) {
                 // El calificado es un proveedor
-                Proveedor proveedor = proveedorRepository.findById(Long.parseLong(calificadoId))
+                Proveedor proveedor = proveedorRepository.findById(calificadoId)
                     .orElseThrow(() -> new RuntimeException("Proveedor no encontrado"));
                 proveedor.setCalificacionPromedio(promedio);
                 proveedor.setTotalCalificaciones(calificaciones.size());
                 proveedorRepository.save(proveedor);
             } else {
                 // El calificado es un usuario
-                Usuario usuario = usuarioRepository.findById(Long.parseLong(calificadoId))
+                Usuario usuario = usuarioRepository.findById(calificadoId)
                     .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
                 usuario.setCalificacionPromedio(promedio);
                 usuario.setTotalCalificaciones(calificaciones.size());
